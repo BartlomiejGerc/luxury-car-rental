@@ -5,6 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.test.assertNull
+import kotlin.test.assertFalse
 
 class CarServiceTest {
 
@@ -41,5 +42,43 @@ class CarServiceTest {
         val carService = CarService()
 
         assertNull(carService.findCar(99))
+    }
+    @Test
+    fun `updating an existing car changes its details`() {
+        val carService = CarService()
+        val car = Car(0, "BMW", "M4", 2024, 150.0)
+
+        carService.addCar(car)
+
+        val updatedCar = Car(car.id, "Audi", "RS6", 2025, 200.0)
+
+        assertTrue(carService.updateCar(car.id, updatedCar))
+        assertEquals(updatedCar, carService.findCar(car.id))
+    }
+
+    @Test
+    fun `updating a nonexistent car returns false`() {
+        val carService = CarService()
+        val car = Car(0, "Audi", "RS6", 2024, 180.0)
+
+        assertFalse(carService.updateCar(99, car))
+    }
+
+    @Test
+    fun `deleting an existing car removes it from the list`() {
+        val carService = CarService()
+        val car = Car(0, "BMW", "M4", 2024, 150.0)
+
+        carService.addCar(car)
+
+        assertTrue(carService.deleteCar(car.id))
+        assertEquals(0, carService.listAllCars().size)
+    }
+
+    @Test
+    fun `deleting a nonexistent car returns false`() {
+        val carService = CarService()
+
+        assertFalse(carService.deleteCar(99))
     }
 }
