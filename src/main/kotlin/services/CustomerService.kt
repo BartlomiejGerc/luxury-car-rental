@@ -19,4 +19,24 @@ class CustomerService {
     fun listAllCustomers(): List<Customer> {
         return customers
     }
+    fun findCustomer(id: Int): Customer? {
+        return customers.find { it.id == id }
+    }
+
+    fun deleteCustomer(id: Int): Boolean {
+        return customers.removeIf { it.id == id }
+    }
+
+    fun updateCustomer(id: Int, updatedCustomer: Customer): Boolean {
+        val foundCustomer = findCustomer(id)
+
+        if (foundCustomer != null) {
+            foundCustomer.name = updatedCustomer.name
+            foundCustomer.phoneNumber = updatedCustomer.phoneNumber
+            foundCustomer.licenceNumber = updatedCustomer.licenceNumber
+            return true
+        }
+
+        return false
+    }
 }
