@@ -19,4 +19,27 @@ class CarService {
     fun listAllCars(): List<Car> {
         return cars
     }
+
+
+    fun findCar(id: Int): Car? {
+        return cars.find { it.id == id }
+    }
+
+    fun deleteCar(id: Int): Boolean {
+        return cars.removeIf { it.id == id }
+    }
+
+    fun updateCar(id: Int, updatedCar: Car): Boolean {
+        val foundCar = findCar(id)
+
+        if (foundCar != null) {
+            foundCar.brand = updatedCar.brand
+            foundCar.model = updatedCar.model
+            foundCar.year = updatedCar.year
+            foundCar.dailyRate = updatedCar.dailyRate
+            return true
+        }
+
+        return false
+    }
 }
