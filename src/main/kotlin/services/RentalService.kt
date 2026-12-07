@@ -38,4 +38,25 @@ class RentalService(
     fun listAllRentals(): List<Rental> {
         return rentals
     }
+    fun findRental(id: Int): Rental? {
+        return rentals.find { it.id == id }
+    }
+
+    fun deleteRental(id: Int): Boolean {
+        return rentals.removeIf { it.id == id }
+    }
+
+    fun updateRental(id: Int, rentalDays: Int): Boolean {
+        val rental = findRental(id) ?: return false
+        val car = carService.findCar(rental.carId) ?: return false
+
+        if (rentalDays <= 0) {
+            return false
+        }
+
+        rental.rentalDays = rentalDays
+        rental.totalCost = car.dailyRate * rentalDays
+
+        return true
+    }
 }
