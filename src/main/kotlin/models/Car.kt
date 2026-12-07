@@ -1,9 +1,9 @@
 package models
 
 data class Car(
-    var id: Int,
-    var brand: String,
-    var model: String,
-    var year: Int,
-    var dailyRate: Double
+    var id: Int = 0,
+    var brand: String = "",
+    var model: String = "",
+    var year: Int = 0,
+    var dailyRate: Double = 0.0
 )

@@ -3,10 +3,16 @@ import services.CarService
 import models.Customer
 import services.CustomerService
 import services.RentalService
+import persistence.JSONSerializer
+import java.io.File
 
-val carService = CarService()
-val customerService = CustomerService()
-val rentalService = RentalService(carService, customerService)
+val carService = CarService(JSONSerializer(File("cars.json")))
+val customerService = CustomerService(JSONSerializer(File("customers.json")))
+val rentalService = RentalService(
+    carService,
+    customerService,
+    JSONSerializer(File("rentals.json"))
+)
 
 
 fun main() {
