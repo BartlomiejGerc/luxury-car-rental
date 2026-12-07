@@ -5,6 +5,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.test.assertNull
+import kotlin.test.assertFalse
 
 class CustomerServiceTest {
 
@@ -42,5 +43,43 @@ class CustomerServiceTest {
         val customerService = CustomerService()
 
         assertNull(customerService.findCustomer(99))
+    }
+    @Test
+    fun `updating an existing customer changes their details`() {
+        val customerService = CustomerService()
+        val customer = Customer(0, "John", "0871234567", "LIC123")
+
+        customerService.addCustomer(customer)
+
+        val updatedCustomer = Customer(customer.id, "Mark", "0861234567", "LIC456")
+
+        assertTrue(customerService.updateCustomer(customer.id, updatedCustomer))
+        assertEquals(updatedCustomer, customerService.findCustomer(customer.id))
+    }
+
+    @Test
+    fun `updating a nonexistent customer returns false`() {
+        val customerService = CustomerService()
+        val customer = Customer(0, "John", "0871234567", "LIC123")
+
+        assertFalse(customerService.updateCustomer(99, customer))
+    }
+
+    @Test
+    fun `deleting an existing customer removes them from the list`() {
+        val customerService = CustomerService()
+        val customer = Customer(0, "John", "0871234567", "LIC123")
+
+        customerService.addCustomer(customer)
+
+        assertTrue(customerService.deleteCustomer(customer.id))
+        assertEquals(0, customerService.listAllCustomers().size)
+    }
+
+    @Test
+    fun `deleting a nonexistent customer returns false`() {
+        val customerService = CustomerService()
+
+        assertFalse(customerService.deleteCustomer(99))
     }
 }
