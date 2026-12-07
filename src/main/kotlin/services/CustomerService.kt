@@ -5,6 +5,13 @@ import persistence.Serializer
 import persistence.XMLSerializer
 import java.io.File
 
+/**
+ * Manages customer information within the rental system.
+ * Provides functionality for adding, finding, updating
+ * and deleting customers.
+ *
+ * @property serializer Handles customer data persistence.
+ */
 class CustomerService(
     private val serializer: Serializer = XMLSerializer(File("customers.xml"))
 ) {

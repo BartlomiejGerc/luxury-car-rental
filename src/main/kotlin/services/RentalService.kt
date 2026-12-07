@@ -5,6 +5,14 @@ import persistence.Serializer
 import persistence.XMLSerializer
 import java.io.File
 
+/**
+ * Manages rental bookings between cars and customers.
+ * Handles rental costs, booking history and revenue reports.
+ *
+ * @property carService Provides access to available cars.
+ * @property customerService Provides access to customers.
+ * @property serializer Handles rental data persistence.
+ */
 class RentalService(
     private val carService: CarService,
     private val customerService: CustomerService,
@@ -17,7 +25,14 @@ class RentalService(
     private fun getId(): Int {
         return lastId++
     }
-
+    /**
+     * Creates a rental booking for an existing car and customer.
+     *
+     * @param carId The ID of the selected car.
+     * @param customerId The ID of the customer.
+     * @param rentalDays The number of rental days.
+     * @return True if the rental was successfully created.
+     */
     fun addRental(carId: Int, customerId: Int, rentalDays: Int): Boolean {
         val car = carService.findCar(carId)
         val customer = customerService.findCustomer(customerId)
@@ -76,7 +91,11 @@ class RentalService(
     fun customerRentalHistory(customerId: Int): List<Rental> {
         return rentals.filter { it.customerId == customerId }
     }
-
+    /**
+     * Calculates the total value of all recorded rental bookings.
+     *
+     * @return The total booked rental revenue.
+     */
     fun totalRentalRevenue(): Double {
         return rentals.sumOf { it.totalCost }
     }

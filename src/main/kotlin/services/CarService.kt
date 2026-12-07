@@ -5,6 +5,13 @@ import persistence.Serializer
 import persistence.XMLSerializer
 import java.io.File
 
+/**
+ * Manages the cars available in the luxury car rental system.
+ * Provides functionality for adding, updating, deleting,
+ * searching and filtering cars.
+ *
+ * @property serializer Handles the saving and loading of car data.
+ */
 class CarService(
     private val serializer: Serializer = XMLSerializer(File("cars.xml"))
 ) {
@@ -15,7 +22,12 @@ class CarService(
     private fun getId(): Int {
         return lastId++
     }
-
+    /**
+     * Adds a car to the collection and assigns it a unique ID.
+     *
+     * @param car The car to be added.
+     * @return True if the car was added successfully.
+     */
     fun addCar(car: Car): Boolean {
         car.id = getId()
         return cars.add(car)
@@ -52,7 +64,12 @@ class CarService(
             it.brand.contains(brand, ignoreCase = true)
         }
     }
-
+    /**
+     * Filters cars based on their daily rental price.
+     *
+     * @param maxPrice The maximum daily rental price.
+     * @return A list of cars within the specified budget.
+     */
     fun filterByPrice(maxPrice: Double): List<Car> {
         return cars.filter {
             it.dailyRate <= maxPrice
