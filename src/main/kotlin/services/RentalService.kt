@@ -42,6 +42,7 @@ class RentalService(
     fun listAllRentals(): List<Rental> {
         return rentals
     }
+
     fun findRental(id: Int): Rental? {
         return rentals.find { it.id == id }
     }
@@ -63,6 +64,7 @@ class RentalService(
 
         return true
     }
+
     fun hasCarRentals(carId: Int): Boolean {
         return rentals.any { it.carId == carId }
     }
@@ -70,12 +72,15 @@ class RentalService(
     fun hasCustomerRentals(customerId: Int): Boolean {
         return rentals.any { it.customerId == customerId }
     }
+
     fun customerRentalHistory(customerId: Int): List<Rental> {
         return rentals.filter { it.customerId == customerId }
     }
+
     fun totalRentalRevenue(): Double {
         return rentals.sumOf { it.totalCost }
     }
+
     fun mostPopularCar(): String {
         val mostRented = rentals.groupingBy { it.carId }
             .eachCount()
@@ -103,4 +108,5 @@ class RentalService(
         rentals = array.toCollection(ArrayList())
         lastId = (rentals.maxOfOrNull { it.id } ?: -1) + 1
     }
-}
+
+   }
