@@ -6,6 +6,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.test.assertNull
 import kotlin.test.assertFalse
+import persistence.XMLSerializer
+import persistence.JSONSerializer
+import java.io.File
 
 class CustomerServiceTest {
 
@@ -81,5 +84,71 @@ class CustomerServiceTest {
         val customerService = CustomerService()
 
         assertFalse(customerService.deleteCustomer(99))
+    }
+    @Test
+    fun `saving and loading empty XML collection returns no customers`() {
+        val storingCustomers = CustomerService(XMLSerializer(File("test-customers.xml")))
+        storingCustomers.store()
+
+        val loadedCustomers = CustomerService(XMLSerializer(File("test-customers.xml")))
+        loadedCustomers.load()
+
+        assertTrue(loadedCustomers.listAllCustomers().isEmpty())
+    }
+
+    @Test
+    fun `saving and loading customers in XML preserves data`() {
+        val storingCustomers = CustomerService(XMLSerializer(File("test-customers.xml")))
+
+        storingCustomers.addCustomer(Customer(0, "John", "0870000000", "TEST123"))
+        storingCustomers.store()
+
+        val loadedCustomers = CustomerService(XMLSerializer(File("test-customers.xml")))
+        loadedCustomers.load()
+
+        assertEquals(1, loadedCustomers.listAllCustomers().size)
+        assertEquals(storingCustomers.findCustomer(0), loadedCustomers.findCustomer(0))
+    }
+
+    @Test
+    fun `saving and loading empty JSON collection returns no customers`() {
+        val storingCustomers = CustomerService(JSONSerializer(File("test-customers.json")))
+        storingCustomers.store()
+
+        val loadedCustomers = CustomerService(JSONSerializer(File("test-customers.json")))
+        loadedCustomers.load()
+
+        assertTrue(loadedCustomers.listAllCustomers().isEmpty())
+    }
+
+    @Test
+    fun `saving and loading customers in JSON preserves data`() {
+        val storingCustomers = CustomerService(JSONSerializer(File("test-customers.json")))
+
+        storingCustomers.addCustomer(Customer(0, "John", "0870000000", "TEST123"))
+        storingCustomers.store()
+
+        val loadedCustomers = CustomerService(JSONSerializer(File("test-customers.json")))
+        loadedCustomers.load()
+
+        assertEquals(1, loadedCustomers.listAllCustomers().size)
+        assertEquals(storingCustomers.findCustomer(0), loadedCustomers.findCustomer(0))
+    }
+
+    @Test
+    fun `adding customer after loading assigns unique ID`() {
+        val storingCustomers = CustomerService(JSONSerializer(File("test-customers.json")))
+
+        storingCustomers.addCustomer(Customer(0, "John", "0870000000", "TEST123"))
+        storingCustomers.store()
+
+        val loadedCustomers = CustomerService(JSONSerializer(File("test-customers.json")))
+        loadedCustomers.load()
+
+        val newCustomer = Customer(0, "James", "0860000000", "TEST456")
+        loadedCustomers.addCustomer(newCustomer)
+
+        assertEquals(1, newCustomer.id)
+        assertEquals(2, loadedCustomers.listAllCustomers().size)
     }
 }
