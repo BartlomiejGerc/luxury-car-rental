@@ -3,6 +3,8 @@ plugins {
 
     id("org.jetbrains.dokka") version "2.2.0"
     application
+
+    jacoco
 }
 
 group = "ie.setu"
@@ -32,4 +34,5 @@ kotlin {
 
 tasks.test {
     useJUnitPlatform()
+    finalizedBy(tasks.jacocoTestReport)
 }
