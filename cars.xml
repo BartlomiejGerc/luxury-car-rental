@@ -1,0 +1,16 @@
+<ArrayList>
+  <item>
+    <id>0</id>
+    <brand>BMW</brand>
+    <model>M4</model>
+    <year>2024</year>
+    <dailyRate>150.0</dailyRate>
+  </item>
+  <item>
+    <id>1</id>
+    <brand>Audi</brand>
+    <model>RS6</model>
+    <year>2025</year>
+    <dailyRate>200.0</dailyRate>
+  </item>
+</ArrayList>

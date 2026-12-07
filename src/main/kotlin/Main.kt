@@ -38,6 +38,8 @@ fun main() {
 |18. Customer rental history
 |19. Total rental revenue
 |20. Most popular car
+|21. Save all data
+|22. Load all data
             |0. Exit
             |===========================
         """.trimMargin()
@@ -68,6 +70,8 @@ fun main() {
             18 -> customerRentalHistory()
             19 -> totalRentalRevenue()
             20 -> mostPopularCar()
+            21 -> save()
+            22 -> load()
 
             0 -> println("Goodbye!")
             else -> println("Invalid option")
@@ -367,4 +371,25 @@ fun deleteCustomer() {
             fun mostPopularCar() {
                 println("Most popular car: ${rentalService.mostPopularCar()}")
             }
+fun save() {
+    try {
+        carService.store()
+        customerService.store()
+        rentalService.store()
+        println("All data saved successfully")
+    } catch (e: Exception) {
+        System.err.println("Error writing to file: $e")
+    }
+}
+
+fun load() {
+    try {
+        carService.load()
+        customerService.load()
+        rentalService.load()
+        println("All data loaded successfully")
+    } catch (e: Exception) {
+        System.err.println("Error reading from file: $e")
+    }
+}
 

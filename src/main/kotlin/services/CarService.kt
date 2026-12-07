@@ -58,4 +58,14 @@ class CarService(
             it.dailyRate <= maxPrice
         }
     }
+
+    fun store() {
+        serializer.write(cars)
+    }
+
+    fun load() {
+        val array = serializer.read(Array<Car>::class.java)
+        cars = array.toCollection(ArrayList())
+        lastId = (cars.maxOfOrNull { it.id } ?: -1) + 1
+    }
 }

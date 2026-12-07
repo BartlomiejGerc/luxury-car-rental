@@ -93,4 +93,14 @@ class RentalService(
             "Car not found"
         }
     }
+
+    fun store() {
+        serializer.write(rentals)
+    }
+
+    fun load() {
+        val array = serializer.read(Array<Rental>::class.java)
+        rentals = array.toCollection(ArrayList())
+        lastId = (rentals.maxOfOrNull { it.id } ?: -1) + 1
+    }
 }
