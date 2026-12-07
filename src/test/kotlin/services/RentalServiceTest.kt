@@ -8,6 +8,9 @@ import kotlin.test.assertFalse
 import kotlin.test.assertEquals
 import org.junit.jupiter.api.BeforeEach
 import kotlin.test.assertNull
+import persistence.XMLSerializer
+import persistence.JSONSerializer
+import java.io.File
 
 class RentalServiceTest {
 
@@ -164,5 +167,107 @@ class RentalServiceTest {
         rentalService.addRental(1, 0, 4)
 
         assertEquals("BMW M4", rentalService.mostPopularCar())
+    }
+    @Test
+    fun `saving and loading empty XML collection returns no rentals`() {
+        val storingRentals = RentalService(
+            carService, customerService,
+            XMLSerializer(File("test-rentals.xml"))
+        )
+
+        storingRentals.store()
+
+        val loadedRentals = RentalService(
+            carService, customerService,
+            XMLSerializer(File("test-rentals.xml"))
+        )
+
+        loadedRentals.load()
+
+        assertTrue(loadedRentals.listAllRentals().isEmpty())
+    }
+
+    @Test
+    fun `saving and loading rentals in XML preserves data`() {
+        val storingRentals = RentalService(
+            carService, customerService,
+            XMLSerializer(File("test-rentals.xml"))
+        )
+
+        storingRentals.addRental(0, 0, 3)
+        storingRentals.store()
+
+        val loadedRentals = RentalService(
+            carService, customerService,
+            XMLSerializer(File("test-rentals.xml"))
+        )
+
+        loadedRentals.load()
+
+        assertEquals(1, loadedRentals.listAllRentals().size)
+        assertEquals(storingRentals.findRental(0), loadedRentals.findRental(0))
+    }
+
+    @Test
+    fun `saving and loading empty JSON collection returns no rentals`() {
+        val storingRentals = RentalService(
+            carService, customerService,
+            JSONSerializer(File("test-rentals.json"))
+        )
+
+        storingRentals.store()
+
+        val loadedRentals = RentalService(
+            carService, customerService,
+            JSONSerializer(File("test-rentals.json"))
+        )
+
+        loadedRentals.load()
+
+        assertTrue(loadedRentals.listAllRentals().isEmpty())
+    }
+
+    @Test
+    fun `saving and loading rentals in JSON preserves data`() {
+        val storingRentals = RentalService(
+            carService, customerService,
+            JSONSerializer(File("test-rentals.json"))
+        )
+
+        storingRentals.addRental(0, 0, 3)
+        storingRentals.store()
+
+        val loadedRentals = RentalService(
+            carService, customerService,
+            JSONSerializer(File("test-rentals.json"))
+        )
+
+        loadedRentals.load()
+
+        assertEquals(1, loadedRentals.listAllRentals().size)
+        assertEquals(storingRentals.findRental(0), loadedRentals.findRental(0))
+        assertEquals(450.0, loadedRentals.totalRentalRevenue())
+    }
+
+    @Test
+    fun `adding rental after loading assigns unique ID`() {
+        val storingRentals = RentalService(
+            carService, customerService,
+            JSONSerializer(File("test-rentals.json"))
+        )
+
+        storingRentals.addRental(0, 0, 3)
+        storingRentals.store()
+
+        val loadedRentals = RentalService(
+            carService, customerService,
+            JSONSerializer(File("test-rentals.json"))
+        )
+
+        loadedRentals.load()
+
+        assertTrue(loadedRentals.addRental(0, 0, 2))
+        assertEquals(2, loadedRentals.listAllRentals().size)
+        assertEquals(1, loadedRentals.listAllRentals().last().id)
     }
 }
