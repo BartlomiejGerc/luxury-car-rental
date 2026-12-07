@@ -13,15 +13,13 @@ import java.io.File
  * @property serializer Handles the saving and loading of car data.
  */
 class CarService(
-    private val serializer: Serializer = XMLSerializer(File("cars.xml"))
+    private val serializer: Serializer = XMLSerializer(File("cars.xml")),
 ) {
-
     private var cars = ArrayList<Car>()
     private var lastId = 0
 
-    private fun getId(): Int {
-        return lastId++
-    }
+    private fun getId(): Int = lastId++
+
     /**
      * Adds a car to the collection and assigns it a unique ID.
      *
@@ -33,20 +31,16 @@ class CarService(
         return cars.add(car)
     }
 
-    fun listAllCars(): List<Car> {
-        return cars
-    }
+    fun listAllCars(): List<Car> = cars
 
+    fun findCar(id: Int): Car? = cars.find { it.id == id }
 
-    fun findCar(id: Int): Car? {
-        return cars.find { it.id == id }
-    }
+    fun deleteCar(id: Int): Boolean = cars.removeIf { it.id == id }
 
-    fun deleteCar(id: Int): Boolean {
-        return cars.removeIf { it.id == id }
-    }
-
-    fun updateCar(id: Int, updatedCar: Car): Boolean {
+    fun updateCar(
+        id: Int,
+        updatedCar: Car,
+    ): Boolean {
         val foundCar = findCar(id)
 
         if (foundCar != null) {
@@ -59,22 +53,22 @@ class CarService(
 
         return false
     }
-    fun searchByBrand(brand: String): List<Car> {
-        return cars.filter {
+
+    fun searchByBrand(brand: String): List<Car> =
+        cars.filter {
             it.brand.contains(brand, ignoreCase = true)
         }
-    }
+
     /**
      * Filters cars based on their daily rental price.
      *
      * @param maxPrice The maximum daily rental price.
      * @return A list of cars within the specified budget.
      */
-    fun filterByPrice(maxPrice: Double): List<Car> {
-        return cars.filter {
+    fun filterByPrice(maxPrice: Double): List<Car> =
+        cars.filter {
             it.dailyRate <= maxPrice
         }
-    }
 
     fun store() {
         serializer.write(cars)

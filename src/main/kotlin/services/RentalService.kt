@@ -16,15 +16,13 @@ import java.io.File
 class RentalService(
     private val carService: CarService,
     private val customerService: CustomerService,
-    private val serializer: Serializer = XMLSerializer(File("rentals.xml"))
+    private val serializer: Serializer = XMLSerializer(File("rentals.xml")),
 ) {
-
     private var rentals = ArrayList<Rental>()
     private var lastId = 0
 
-    private fun getId(): Int {
-        return lastId++
-    }
+    private fun getId(): Int = lastId++
+
     /**
      * Creates a rental booking for an existing car and customer.
      *
@@ -33,7 +31,11 @@ class RentalService(
      * @param rentalDays The number of rental days.
      * @return True if the rental was successfully created.
      */
-    fun addRental(carId: Int, customerId: Int, rentalDays: Int): Boolean {
+    fun addRental(
+        carId: Int,
+        customerId: Int,
+        rentalDays: Int,
+    ): Boolean {
         val car = carService.findCar(carId)
         val customer = customerService.findCustomer(customerId)
 
@@ -43,30 +45,28 @@ class RentalService(
 
         val totalCost = car.dailyRate * rentalDays
 
-        val rental = Rental(
-            getId(),
-            carId,
-            customerId,
-            rentalDays,
-            totalCost
-        )
+        val rental =
+            Rental(
+                getId(),
+                carId,
+                customerId,
+                rentalDays,
+                totalCost,
+            )
 
         return rentals.add(rental)
     }
 
-    fun listAllRentals(): List<Rental> {
-        return rentals
-    }
+    fun listAllRentals(): List<Rental> = rentals
 
-    fun findRental(id: Int): Rental? {
-        return rentals.find { it.id == id }
-    }
+    fun findRental(id: Int): Rental? = rentals.find { it.id == id }
 
-    fun deleteRental(id: Int): Boolean {
-        return rentals.removeIf { it.id == id }
-    }
+    fun deleteRental(id: Int): Boolean = rentals.removeIf { it.id == id }
 
-    fun updateRental(id: Int, rentalDays: Int): Boolean {
+    fun updateRental(
+        id: Int,
+        rentalDays: Int,
+    ): Boolean {
         val rental = findRental(id) ?: return false
         val car = carService.findCar(rental.carId) ?: return false
 
@@ -80,30 +80,25 @@ class RentalService(
         return true
     }
 
-    fun hasCarRentals(carId: Int): Boolean {
-        return rentals.any { it.carId == carId }
-    }
+    fun hasCarRentals(carId: Int): Boolean = rentals.any { it.carId == carId }
 
-    fun hasCustomerRentals(customerId: Int): Boolean {
-        return rentals.any { it.customerId == customerId }
-    }
+    fun hasCustomerRentals(customerId: Int): Boolean = rentals.any { it.customerId == customerId }
 
-    fun customerRentalHistory(customerId: Int): List<Rental> {
-        return rentals.filter { it.customerId == customerId }
-    }
+    fun customerRentalHistory(customerId: Int): List<Rental> = rentals.filter { it.customerId == customerId }
+
     /**
      * Calculates the total value of all recorded rental bookings.
      *
      * @return The total booked rental revenue.
      */
-    fun totalRentalRevenue(): Double {
-        return rentals.sumOf { it.totalCost }
-    }
+    fun totalRentalRevenue(): Double = rentals.sumOf { it.totalCost }
 
     fun mostPopularCar(): String {
-        val mostRented = rentals.groupingBy { it.carId }
-            .eachCount()
-            .maxByOrNull { it.value }
+        val mostRented =
+            rentals
+                .groupingBy { it.carId }
+                .eachCount()
+                .maxByOrNull { it.value }
 
         if (mostRented == null) {
             return "No rentals available"
@@ -127,5 +122,4 @@ class RentalService(
         rentals = array.toCollection(ArrayList())
         lastId = (rentals.maxOfOrNull { it.id } ?: -1) + 1
     }
-
-   }
+}

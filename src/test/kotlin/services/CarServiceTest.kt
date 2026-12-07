@@ -1,17 +1,16 @@
 package services
 
 import models.Car
+import persistence.JSONSerializer
+import persistence.XMLSerializer
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
-import kotlin.test.assertNull
 import kotlin.test.assertFalse
-import persistence.XMLSerializer
-import persistence.JSONSerializer
-import java.io.File
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class CarServiceTest {
-
     @Test
     fun `adding a car successfully adds it to the list`() {
         val carService = CarService()
@@ -20,6 +19,7 @@ class CarServiceTest {
         assertTrue(carService.addCar(car))
         assertEquals(1, carService.listAllCars().size)
     }
+
     @Test
     fun `listing cars returns all added cars`() {
         val carService = CarService()
@@ -46,6 +46,7 @@ class CarServiceTest {
 
         assertNull(carService.findCar(99))
     }
+
     @Test
     fun `updating an existing car changes its details`() {
         val carService = CarService()
@@ -84,6 +85,7 @@ class CarServiceTest {
 
         assertFalse(carService.deleteCar(99))
     }
+
     @Test
     fun `searching by brand returns matching cars`() {
         val carService = CarService()
@@ -122,6 +124,7 @@ class CarServiceTest {
 
         assertEquals(2, carService.filterByPrice(200.0).size)
     }
+
     @Test
     fun `saving and loading empty XML collection returns no cars`() {
         val storingCars = CarService(XMLSerializer(File("test-cars.xml")))
