@@ -1,8 +1,13 @@
 package services
 
 import models.Car
+import persistence.Serializer
+import persistence.XMLSerializer
+import java.io.File
 
-class CarService {
+class CarService(
+    private val serializer: Serializer = XMLSerializer(File("cars.xml"))
+) {
 
     private var cars = ArrayList<Car>()
     private var lastId = 0
@@ -52,5 +57,15 @@ class CarService {
         return cars.filter {
             it.dailyRate <= maxPrice
         }
+    }
+
+    fun store() {
+        serializer.write(cars)
+    }
+
+    fun load() {
+        val array = serializer.read(Array<Car>::class.java)
+        cars = array.toCollection(ArrayList())
+        lastId = (cars.maxOfOrNull { it.id } ?: -1) + 1
     }
 }

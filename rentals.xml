@@ -1,0 +1,9 @@
+<ArrayList>
+  <item>
+    <id>0</id>
+    <carId>0</carId>
+    <customerId>0</customerId>
+    <rentalDays>3</rentalDays>
+    <totalCost>450.0</totalCost>
+  </item>
+</ArrayList>

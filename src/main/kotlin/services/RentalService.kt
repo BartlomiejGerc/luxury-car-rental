@@ -1,10 +1,14 @@
 package services
 
 import models.Rental
+import persistence.Serializer
+import persistence.XMLSerializer
+import java.io.File
 
 class RentalService(
     private val carService: CarService,
-    private val customerService: CustomerService
+    private val customerService: CustomerService,
+    private val serializer: Serializer = XMLSerializer(File("rentals.xml"))
 ) {
 
     private var rentals = ArrayList<Rental>()
@@ -88,5 +92,15 @@ class RentalService(
         } else {
             "Car not found"
         }
+    }
+
+    fun store() {
+        serializer.write(rentals)
+    }
+
+    fun load() {
+        val array = serializer.read(Array<Rental>::class.java)
+        rentals = array.toCollection(ArrayList())
+        lastId = (rentals.maxOfOrNull { it.id } ?: -1) + 1
     }
 }

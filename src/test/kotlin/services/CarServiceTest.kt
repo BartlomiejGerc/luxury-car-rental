@@ -6,6 +6,9 @@ import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 import kotlin.test.assertNull
 import kotlin.test.assertFalse
+import persistence.XMLSerializer
+import persistence.JSONSerializer
+import java.io.File
 
 class CarServiceTest {
 
@@ -118,5 +121,76 @@ class CarServiceTest {
         carService.addCar(Car(0, "Lamborghini", "Urus", 2024, 500.0))
 
         assertEquals(2, carService.filterByPrice(200.0).size)
+    }
+    @Test
+    fun `saving and loading empty XML collection returns no cars`() {
+        val storingCars = CarService(XMLSerializer(File("test-cars.xml")))
+        storingCars.store()
+
+        val loadedCars = CarService(XMLSerializer(File("test-cars.xml")))
+        loadedCars.load()
+
+        assertTrue(loadedCars.listAllCars().isEmpty())
+    }
+
+    @Test
+    fun `saving and loading cars in XML preserves data`() {
+        val storingCars = CarService(XMLSerializer(File("test-cars.xml")))
+
+        storingCars.addCar(Car(0, "BMW", "M4", 2024, 150.0))
+        storingCars.addCar(Car(0, "Audi", "RS6", 2025, 200.0))
+        storingCars.store()
+
+        val loadedCars = CarService(XMLSerializer(File("test-cars.xml")))
+        loadedCars.load()
+
+        assertEquals(2, loadedCars.listAllCars().size)
+        assertEquals(storingCars.findCar(0), loadedCars.findCar(0))
+        assertEquals(storingCars.findCar(1), loadedCars.findCar(1))
+    }
+
+    @Test
+    fun `saving and loading empty JSON collection returns no cars`() {
+        val storingCars = CarService(JSONSerializer(File("test-cars.json")))
+        storingCars.store()
+
+        val loadedCars = CarService(JSONSerializer(File("test-cars.json")))
+        loadedCars.load()
+
+        assertTrue(loadedCars.listAllCars().isEmpty())
+    }
+
+    @Test
+    fun `saving and loading cars in JSON preserves data`() {
+        val storingCars = CarService(JSONSerializer(File("test-cars.json")))
+
+        storingCars.addCar(Car(0, "BMW", "M4", 2024, 150.0))
+        storingCars.addCar(Car(0, "Audi", "RS6", 2025, 200.0))
+        storingCars.store()
+
+        val loadedCars = CarService(JSONSerializer(File("test-cars.json")))
+        loadedCars.load()
+
+        assertEquals(2, loadedCars.listAllCars().size)
+        assertEquals(storingCars.findCar(0), loadedCars.findCar(0))
+        assertEquals(storingCars.findCar(1), loadedCars.findCar(1))
+    }
+
+    @Test
+    fun `adding car after loading assigns unique ID`() {
+        val storingCars = CarService(JSONSerializer(File("test-cars.json")))
+
+        storingCars.addCar(Car(0, "BMW", "M4", 2024, 150.0))
+        storingCars.addCar(Car(0, "Audi", "RS6", 2025, 200.0))
+        storingCars.store()
+
+        val loadedCars = CarService(JSONSerializer(File("test-cars.json")))
+        loadedCars.load()
+
+        val newCar = Car(0, "Porsche", "911", 2025, 250.0)
+        loadedCars.addCar(newCar)
+
+        assertEquals(2, newCar.id)
+        assertEquals(3, loadedCars.listAllCars().size)
     }
 }

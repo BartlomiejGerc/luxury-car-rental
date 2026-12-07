@@ -2,8 +2,8 @@ package models
 
 data class Rental(
     var id: Int,
-    var carId: Int,
-    var customerId: Int,
-    var rentalDays: Int,
-    var totalCost: Double
+    var carId: Int = 0,
+    var customerId: Int = 0,
+    var rentalDays: Int = 0,
+    var totalCost: Double = 0.0
 )
