@@ -131,4 +131,38 @@ class RentalServiceTest {
     fun `customer without rentals returns false`() {
         assertFalse(rentalService.hasCustomerRentals(0))
     }
+    @Test
+    fun `customer rental history returns their bookings`() {
+        rentalService.addRental(0, 0, 3)
+        rentalService.addRental(0, 0, 5)
+
+        assertEquals(2, rentalService.customerRentalHistory(0).size)
+    }
+
+    @Test
+    fun `customer without rentals has an empty history`() {
+        assertTrue(rentalService.customerRentalHistory(0).isEmpty())
+    }
+    @Test
+    fun `total rental revenue is calculated correctly`() {
+        rentalService.addRental(0, 0, 3)
+        rentalService.addRental(0, 0, 2)
+
+        assertEquals(750.0, rentalService.totalRentalRevenue())
+    }
+
+    @Test
+    fun `total revenue without rentals is zero`() {
+        assertEquals(0.0, rentalService.totalRentalRevenue())
+    }
+    @Test
+    fun `most popular car returns the most frequently rented car`() {
+        carService.addCar(Car(0, "Audi", "RS6", 2024, 180.0))
+
+        rentalService.addRental(0, 0, 3)
+        rentalService.addRental(0, 0, 2)
+        rentalService.addRental(1, 0, 4)
+
+        assertEquals("BMW M4", rentalService.mostPopularCar())
+    }
 }

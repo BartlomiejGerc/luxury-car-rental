@@ -33,6 +33,11 @@ fun main() {
 |13. Find rental
 |14. Update rental
 |15. Cancel rental
+|16. Search cars by brand
+|17. Filter cars by price
+|18. Customer rental history
+|19. Total rental revenue
+|20. Most popular car
             |0. Exit
             |===========================
         """.trimMargin()
@@ -58,6 +63,12 @@ fun main() {
             13 -> findRental()
             14 -> updateRental()
             15 -> deleteRental()
+            16 -> searchCars()
+            17 -> filterCars()
+            18 -> customerRentalHistory()
+            19 -> totalRentalRevenue()
+            20 -> mostPopularCar()
+
             0 -> println("Goodbye!")
             else -> println("Invalid option")
         }
@@ -271,6 +282,7 @@ fun deleteCustomer() {
             println(rental ?: "Rental not found")
         }
 
+
         fun updateRental() {
             print("Enter rental ID: ")
             val id = readln().toIntOrNull()
@@ -297,3 +309,62 @@ fun deleteCustomer() {
                 println("Rental not found")
             }
         }
+            fun searchCars() {
+                print("Enter car brand: ")
+                val brand = readln()
+
+                val cars = carService.searchByBrand(brand)
+
+                if (cars.isEmpty()) {
+                    println("No matching cars found")
+                } else {
+                    cars.forEach { println(it) }
+                }
+            }
+
+            fun filterCars() {
+                print("Enter maximum daily rental price: ")
+                val price = readln().toDoubleOrNull()
+
+                if (price == null || !price.isFinite() || price <= 0) {
+                    println("Invalid price")
+                    return
+                }
+
+                val cars = carService.filterByPrice(price)
+
+                if (cars.isEmpty()) {
+                    println("No cars within your budget")
+                } else {
+                    cars.forEach { println(it) }
+                }
+            }
+
+            fun customerRentalHistory() {
+                listCustomers()
+
+                print("Enter customer ID: ")
+                val id = readln().toIntOrNull()
+
+                if (id == null || customerService.findCustomer(id) == null) {
+                    println("Customer not found")
+                    return
+                }
+
+                val rentals = rentalService.customerRentalHistory(id)
+
+                if (rentals.isEmpty()) {
+                    println("Customer has no rental history")
+                } else {
+                    rentals.forEach { println(it) }
+                }
+            }
+
+            fun totalRentalRevenue() {
+                println("Total booked revenue: €${rentalService.totalRentalRevenue()}")
+            }
+
+            fun mostPopularCar() {
+                println("Most popular car: ${rentalService.mostPopularCar()}")
+            }
+

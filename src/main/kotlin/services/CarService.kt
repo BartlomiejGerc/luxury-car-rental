@@ -42,4 +42,15 @@ class CarService {
 
         return false
     }
+    fun searchByBrand(brand: String): List<Car> {
+        return cars.filter {
+            it.brand.contains(brand, ignoreCase = true)
+        }
+    }
+
+    fun filterByPrice(maxPrice: Double): List<Car> {
+        return cars.filter {
+            it.dailyRate <= maxPrice
+        }
+    }
 }
