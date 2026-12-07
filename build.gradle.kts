@@ -52,3 +52,27 @@ tasks.jar {
             .map { zipTree(it) }
     })
 }
+tasks.register<Zip>("packageRelease") {
+    dependsOn("jar", "test", "jacocoTestReport", "dokkaGenerateHtml")
+
+    archiveFileName.set("luxury-car-rental-${project.version}.zip")
+    destinationDirectory.set(layout.buildDirectory.dir("release"))
+
+    from(tasks.jar) {
+        into("application")
+    }
+
+    from(layout.buildDirectory.dir("dokka/html")) {
+        into("documentation")
+    }
+
+    from(layout.buildDirectory.dir("reports/tests")) {
+        into("test-results")
+    }
+
+    from(layout.buildDirectory.dir("reports/jacoco")) {
+        into("coverage")
+    }
+
+    from("README.md")
+}
