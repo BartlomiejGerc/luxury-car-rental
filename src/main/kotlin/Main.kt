@@ -136,7 +136,14 @@ fun deleteCar() {
     print("Enter car ID: ")
     val id = readln().toIntOrNull()
 
-    if (id != null && carService.deleteCar(id)) {
+    if (id == null) {
+        println("Invalid car ID")
+        return
+    }
+
+    if (rentalService.hasCarRentals(id)) {
+        println("Cannot delete a car with existing rentals")
+    } else if (carService.deleteCar(id)) {
         println("Car deleted successfully")
     } else {
         println("Car not found")
@@ -207,16 +214,23 @@ fun deleteCar() {
         }
     }
 
-    fun deleteCustomer() {
-        print("Enter customer ID: ")
-        val id = readln().toIntOrNull()
+fun deleteCustomer() {
+    print("Enter customer ID: ")
+    val id = readln().toIntOrNull()
 
-        if (id != null && customerService.deleteCustomer(id)) {
-            println("Customer deleted successfully")
-        } else {
-            println("Customer not found")
-        }
+    if (id == null) {
+        println("Invalid customer ID")
+        return
     }
+
+    if (rentalService.hasCustomerRentals(id)) {
+        println("Cannot delete a customer with existing rentals")
+    } else if (customerService.deleteCustomer(id)) {
+        println("Customer deleted successfully")
+    } else {
+        println("Customer not found")
+    }
+}
         fun addRental() {
             listCars()
             print("Enter car ID: ")

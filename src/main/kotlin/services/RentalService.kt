@@ -59,4 +59,11 @@ class RentalService(
 
         return true
     }
+    fun hasCarRentals(carId: Int): Boolean {
+        return rentals.any { it.carId == carId }
+    }
+
+    fun hasCustomerRentals(customerId: Int): Boolean {
+        return rentals.any { it.customerId == customerId }
+    }
 }
