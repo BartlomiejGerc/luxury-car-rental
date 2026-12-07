@@ -1,19 +1,19 @@
 import models.Car
-import services.CarService
 import models.Customer
+import persistence.JSONSerializer
+import services.CarService
 import services.CustomerService
 import services.RentalService
-import persistence.JSONSerializer
 import java.io.File
 
 val carService = CarService(JSONSerializer(File("cars.json")))
 val customerService = CustomerService(JSONSerializer(File("customers.json")))
-val rentalService = RentalService(
-    carService,
-    customerService,
-    JSONSerializer(File("rentals.json"))
-)
-
+val rentalService =
+    RentalService(
+        carService,
+        customerService,
+        JSONSerializer(File("rentals.json")),
+    )
 
 fun main() {
     var option: Int?
@@ -48,7 +48,7 @@ fun main() {
 |22. Load all data
             |0. Exit
             |===========================
-        """.trimMargin()
+            """.trimMargin(),
         )
 
         print("Enter option: ")
@@ -82,7 +82,6 @@ fun main() {
             0 -> println("Goodbye!")
             else -> println("Invalid option")
         }
-
     } while (option != 0)
 }
 
@@ -99,9 +98,13 @@ fun readCarDetails(): Car? {
     print("Enter daily rental rate: ")
     val dailyRate = readln().toDoubleOrNull()
 
-    if (brand.isBlank() || model.isBlank() ||
-        year == null || year <= 0 ||
-        dailyRate == null || !dailyRate.isFinite() || dailyRate <= 0
+    if (brand.isBlank() ||
+        model.isBlank() ||
+        year == null ||
+        year <= 0 ||
+        dailyRate == null ||
+        !dailyRate.isFinite() ||
+        dailyRate <= 0
     ) {
         println("Invalid car details")
         return null
@@ -170,70 +173,72 @@ fun deleteCar() {
         println("Car not found")
     }
 }
-    fun readCustomerDetails(): Customer? {
-        print("Enter customer name: ")
-        val name = readln()
 
-        print("Enter phone number: ")
-        val phoneNumber = readln()
+fun readCustomerDetails(): Customer? {
+    print("Enter customer name: ")
+    val name = readln()
 
-        print("Enter licence number: ")
-        val licenceNumber = readln()
+    print("Enter phone number: ")
+    val phoneNumber = readln()
 
-        if (name.isBlank() || phoneNumber.isBlank() ||
-            licenceNumber.isBlank()
-        ) {
-            println("Invalid customer details")
-            return null
-        }
+    print("Enter licence number: ")
+    val licenceNumber = readln()
 
-        return Customer(0, name, phoneNumber, licenceNumber)
+    if (name.isBlank() ||
+        phoneNumber.isBlank() ||
+        licenceNumber.isBlank()
+    ) {
+        println("Invalid customer details")
+        return null
     }
 
-    fun addCustomer() {
-        val customer = readCustomerDetails()
+    return Customer(0, name, phoneNumber, licenceNumber)
+}
 
-        if (customer != null && customerService.addCustomer(customer)) {
-            println("Customer added successfully")
-        }
+fun addCustomer() {
+    val customer = readCustomerDetails()
+
+    if (customer != null && customerService.addCustomer(customer)) {
+        println("Customer added successfully")
+    }
+}
+
+fun listCustomers() {
+    val customers = customerService.listAllCustomers()
+
+    if (customers.isEmpty()) {
+        println("No customers available")
+    } else {
+        customers.forEach { println(it) }
+    }
+}
+
+fun findCustomer() {
+    print("Enter customer ID: ")
+    val id = readln().toIntOrNull()
+
+    val customer = if (id != null) customerService.findCustomer(id) else null
+
+    println(customer ?: "Customer not found")
+}
+
+fun updateCustomer() {
+    print("Enter customer ID: ")
+    val id = readln().toIntOrNull()
+
+    if (id == null || customerService.findCustomer(id) == null) {
+        println("Customer not found")
+        return
     }
 
-    fun listCustomers() {
-        val customers = customerService.listAllCustomers()
+    val updatedCustomer = readCustomerDetails()
 
-        if (customers.isEmpty()) {
-            println("No customers available")
-        } else {
-            customers.forEach { println(it) }
-        }
+    if (updatedCustomer != null &&
+        customerService.updateCustomer(id, updatedCustomer)
+    ) {
+        println("Customer updated successfully")
     }
-
-    fun findCustomer() {
-        print("Enter customer ID: ")
-        val id = readln().toIntOrNull()
-
-        val customer = if (id != null) customerService.findCustomer(id) else null
-
-        println(customer ?: "Customer not found")
-    }
-
-    fun updateCustomer() {
-        print("Enter customer ID: ")
-        val id = readln().toIntOrNull()
-
-        if (id == null || customerService.findCustomer(id) == null) {
-            println("Customer not found")
-            return
-        }
-
-        val updatedCustomer = readCustomerDetails()
-
-        if (updatedCustomer != null &&
-            customerService.updateCustomer(id, updatedCustomer)
-        ) {
-            println("Customer updated successfully")
-        }
-    }
+}
 
 fun deleteCustomer() {
     print("Enter customer ID: ")
@@ -252,131 +257,136 @@ fun deleteCustomer() {
         println("Customer not found")
     }
 }
-        fun addRental() {
-            listCars()
-            print("Enter car ID: ")
-            val carId = readln().toIntOrNull()
 
-            listCustomers()
-            print("Enter customer ID: ")
-            val customerId = readln().toIntOrNull()
+fun addRental() {
+    listCars()
+    print("Enter car ID: ")
+    val carId = readln().toIntOrNull()
 
-            print("Enter number of rental days: ")
-            val days = readln().toIntOrNull()
+    listCustomers()
+    print("Enter customer ID: ")
+    val customerId = readln().toIntOrNull()
 
-            if (carId != null && customerId != null && days != null &&
-                rentalService.addRental(carId, customerId, days)
-            ) {
-                println("Rental created successfully")
-            } else {
-                println("Invalid rental details")
-            }
-        }
+    print("Enter number of rental days: ")
+    val days = readln().toIntOrNull()
 
-        fun listRentals() {
-            val rentals = rentalService.listAllRentals()
+    if (carId != null &&
+        customerId != null &&
+        days != null &&
+        rentalService.addRental(carId, customerId, days)
+    ) {
+        println("Rental created successfully")
+    } else {
+        println("Invalid rental details")
+    }
+}
 
-            if (rentals.isEmpty()) {
-                println("No rentals available")
-            } else {
-                rentals.forEach { println(it) }
-            }
-        }
+fun listRentals() {
+    val rentals = rentalService.listAllRentals()
 
-        fun findRental() {
-            print("Enter rental ID: ")
-            val id = readln().toIntOrNull()
+    if (rentals.isEmpty()) {
+        println("No rentals available")
+    } else {
+        rentals.forEach { println(it) }
+    }
+}
 
-            val rental = if (id != null) rentalService.findRental(id) else null
+fun findRental() {
+    print("Enter rental ID: ")
+    val id = readln().toIntOrNull()
 
-            println(rental ?: "Rental not found")
-        }
+    val rental = if (id != null) rentalService.findRental(id) else null
 
+    println(rental ?: "Rental not found")
+}
 
-        fun updateRental() {
-            print("Enter rental ID: ")
-            val id = readln().toIntOrNull()
+fun updateRental() {
+    print("Enter rental ID: ")
+    val id = readln().toIntOrNull()
 
-            print("Enter new number of rental days: ")
-            val days = readln().toIntOrNull()
+    print("Enter new number of rental days: ")
+    val days = readln().toIntOrNull()
 
-            if (id != null && days != null &&
-                rentalService.updateRental(id, days)
-            ) {
-                println("Rental updated successfully")
-            } else {
-                println("Unable to update rental")
-            }
-        }
+    if (id != null &&
+        days != null &&
+        rentalService.updateRental(id, days)
+    ) {
+        println("Rental updated successfully")
+    } else {
+        println("Unable to update rental")
+    }
+}
 
-        fun deleteRental() {
-            print("Enter rental ID: ")
-            val id = readln().toIntOrNull()
+fun deleteRental() {
+    print("Enter rental ID: ")
+    val id = readln().toIntOrNull()
 
-            if (id != null && rentalService.deleteRental(id)) {
-                println("Rental cancelled successfully")
-            } else {
-                println("Rental not found")
-            }
-        }
-            fun searchCars() {
-                print("Enter car brand: ")
-                val brand = readln()
+    if (id != null && rentalService.deleteRental(id)) {
+        println("Rental cancelled successfully")
+    } else {
+        println("Rental not found")
+    }
+}
 
-                val cars = carService.searchByBrand(brand)
+fun searchCars() {
+    print("Enter car brand: ")
+    val brand = readln()
 
-                if (cars.isEmpty()) {
-                    println("No matching cars found")
-                } else {
-                    cars.forEach { println(it) }
-                }
-            }
+    val cars = carService.searchByBrand(brand)
 
-            fun filterCars() {
-                print("Enter maximum daily rental price: ")
-                val price = readln().toDoubleOrNull()
+    if (cars.isEmpty()) {
+        println("No matching cars found")
+    } else {
+        cars.forEach { println(it) }
+    }
+}
 
-                if (price == null || !price.isFinite() || price <= 0) {
-                    println("Invalid price")
-                    return
-                }
+fun filterCars() {
+    print("Enter maximum daily rental price: ")
+    val price = readln().toDoubleOrNull()
 
-                val cars = carService.filterByPrice(price)
+    if (price == null || !price.isFinite() || price <= 0) {
+        println("Invalid price")
+        return
+    }
 
-                if (cars.isEmpty()) {
-                    println("No cars within your budget")
-                } else {
-                    cars.forEach { println(it) }
-                }
-            }
+    val cars = carService.filterByPrice(price)
 
-            fun customerRentalHistory() {
-                listCustomers()
+    if (cars.isEmpty()) {
+        println("No cars within your budget")
+    } else {
+        cars.forEach { println(it) }
+    }
+}
 
-                print("Enter customer ID: ")
-                val id = readln().toIntOrNull()
+fun customerRentalHistory() {
+    listCustomers()
 
-                if (id == null || customerService.findCustomer(id) == null) {
-                    println("Customer not found")
-                    return
-                }
+    print("Enter customer ID: ")
+    val id = readln().toIntOrNull()
 
-                val rentals = rentalService.customerRentalHistory(id)
+    if (id == null || customerService.findCustomer(id) == null) {
+        println("Customer not found")
+        return
+    }
 
-                if (rentals.isEmpty()) {
-                    println("Customer has no rental history")
-                } else {
-                    rentals.forEach { println(it) }
-                }
-            }
+    val rentals = rentalService.customerRentalHistory(id)
 
-            fun totalRentalRevenue() {
-                println("Total booked revenue: €${rentalService.totalRentalRevenue()}")
-            }
+    if (rentals.isEmpty()) {
+        println("Customer has no rental history")
+    } else {
+        rentals.forEach { println(it) }
+    }
+}
 
-            fun mostPopularCar() {
-                println("Most popular car: ${rentalService.mostPopularCar()}")
-            }
+fun totalRentalRevenue() {
+    println("Total booked revenue: €${rentalService.totalRentalRevenue()}")
+}
+
+fun mostPopularCar() {
+    println("Most popular car: ${rentalService.mostPopularCar()}")
+}
+
 fun save() {
     try {
         carService.store()
@@ -398,4 +408,3 @@ fun load() {
         System.err.println("Error reading from file: $e")
     }
 }
-

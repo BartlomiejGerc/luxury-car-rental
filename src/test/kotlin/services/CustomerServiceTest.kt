@@ -1,17 +1,16 @@
 package services
 
 import models.Customer
+import persistence.JSONSerializer
+import persistence.XMLSerializer
+import java.io.File
 import kotlin.test.Test
 import kotlin.test.assertEquals
-import kotlin.test.assertTrue
-import kotlin.test.assertNull
 import kotlin.test.assertFalse
-import persistence.XMLSerializer
-import persistence.JSONSerializer
-import java.io.File
+import kotlin.test.assertNull
+import kotlin.test.assertTrue
 
 class CustomerServiceTest {
-
     @Test
     fun `adding a customer successfully adds them to the list`() {
         val customerService = CustomerService()
@@ -47,6 +46,7 @@ class CustomerServiceTest {
 
         assertNull(customerService.findCustomer(99))
     }
+
     @Test
     fun `updating an existing customer changes their details`() {
         val customerService = CustomerService()
@@ -85,6 +85,7 @@ class CustomerServiceTest {
 
         assertFalse(customerService.deleteCustomer(99))
     }
+
     @Test
     fun `saving and loading empty XML collection returns no customers`() {
         val storingCustomers = CustomerService(XMLSerializer(File("test-customers.xml")))
