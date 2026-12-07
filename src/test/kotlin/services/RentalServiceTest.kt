@@ -108,4 +108,27 @@ class RentalServiceTest {
             it.carId == 0
         })
     }
+    @Test
+    fun `car with an existing rental returns true`() {
+        rentalService.addRental(0, 0, 3)
+
+        assertTrue(rentalService.hasCarRentals(0))
+    }
+
+    @Test
+    fun `car without rentals returns false`() {
+        assertFalse(rentalService.hasCarRentals(0))
+    }
+
+    @Test
+    fun `customer with an existing rental returns true`() {
+        rentalService.addRental(0, 0, 3)
+
+        assertTrue(rentalService.hasCustomerRentals(0))
+    }
+
+    @Test
+    fun `customer without rentals returns false`() {
+        assertFalse(rentalService.hasCustomerRentals(0))
+    }
 }
