@@ -1,8 +1,13 @@
 package services
 
 import models.Car
+import persistence.Serializer
+import persistence.XMLSerializer
+import java.io.File
 
-class CarService {
+class CarService(
+    private val serializer: Serializer = XMLSerializer(File("cars.xml"))
+) {
 
     private var cars = ArrayList<Car>()
     private var lastId = 0

@@ -1,10 +1,14 @@
 package services
 
 import models.Rental
+import persistence.Serializer
+import persistence.XMLSerializer
+import java.io.File
 
 class RentalService(
     private val carService: CarService,
-    private val customerService: CustomerService
+    private val customerService: CustomerService,
+    private val serializer: Serializer = XMLSerializer(File("rentals.xml"))
 ) {
 
     private var rentals = ArrayList<Rental>()

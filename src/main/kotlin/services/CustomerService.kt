@@ -1,8 +1,13 @@
 package services
 
 import models.Customer
+import persistence.Serializer
+import persistence.XMLSerializer
+import java.io.File
 
-class CustomerService {
+class CustomerService(
+    private val serializer: Serializer = XMLSerializer(File("customers.xml"))
+) {
 
     private var customers = ArrayList<Customer>()
     private var lastId = 0
@@ -38,5 +43,14 @@ class CustomerService {
         }
 
         return false
+    }
+    fun store() {
+        serializer.write(customers)
+    }
+
+    fun load() {
+        val array = serializer.read(Array<Customer>::class.java)
+        customers = array.toCollection(ArrayList())
+        lastId = (customers.maxOfOrNull { it.id } ?: -1) + 1
     }
 }
