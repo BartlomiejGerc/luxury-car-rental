@@ -66,4 +66,27 @@ class RentalService(
     fun hasCustomerRentals(customerId: Int): Boolean {
         return rentals.any { it.customerId == customerId }
     }
+    fun customerRentalHistory(customerId: Int): List<Rental> {
+        return rentals.filter { it.customerId == customerId }
+    }
+    fun totalRentalRevenue(): Double {
+        return rentals.sumOf { it.totalCost }
+    }
+    fun mostPopularCar(): String {
+        val mostRented = rentals.groupingBy { it.carId }
+            .eachCount()
+            .maxByOrNull { it.value }
+
+        if (mostRented == null) {
+            return "No rentals available"
+        }
+
+        val car = carService.findCar(mostRented.key)
+
+        return if (car != null) {
+            "${car.brand} ${car.model}"
+        } else {
+            "Car not found"
+        }
+    }
 }
