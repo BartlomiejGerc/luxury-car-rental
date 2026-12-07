@@ -1,5 +1,8 @@
 plugins {
     kotlin("jvm") version "2.4.10"
+
+    id("org.jetbrains.dokka") version "2.2.0"
+    application
 }
 
 group = "ie.setu"
@@ -19,6 +22,7 @@ dependencies {
     implementation("tools.jackson.core:jackson-databind:3.1.4")
     implementation("tools.jackson.module:jackson-module-kotlin:3.1.4")
     implementation("tools.jackson.dataformat:jackson-dataformat-xml:3.1.4")
+    implementation("org.jetbrains.dokka:dokka-gradle-plugin:2.2.0")
 }
 
 
